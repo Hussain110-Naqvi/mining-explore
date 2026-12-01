@@ -8,9 +8,9 @@ Take the first unchecked topic. Tick it when published: `- [x] Title (YYYY-MM-DD
 - [x] The 2026 mining labour gap, and what it means at the face (2026-11-10, mining-labour-gap-2026)
 - [x] What a metre of development really costs (2026-11-17, what-a-metre-of-development-costs)
 - [x] Mine-to-mill: how the blast sets up the mill's day (2026-11-24, mine-to-mill)
+- [x] How fragmentation gets measured today, and why photos are harder than they look (2026-12-01, how-fragmentation-gets-measured)
 
 ## Up next
-- [ ] How fragmentation gets measured today: sieving, photo analysis, and why measuring rock from 2D images is hard
 - [ ] Why cameras struggle underground: dust, water, lighting, blast standoff and power, and what that means for hardware design
 - [ ] Unit-rate development contracts: why owners and contractors both benefit from an independent record of each round
 - [ ] What actually moves overbreak: perimeter control, electronic detonators and drill accuracy, with measurement as the proof

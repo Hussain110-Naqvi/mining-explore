@@ -1,0 +1,69 @@
+<!--
+{"slug": "how-fragmentation-gets-measured", "title": "How fragmentation gets measured today, and why photos are harder than they look", "summary": "Sieving is the reference, eyes are the default and photo analysis sits in between. Here is what each method gets right, where 2D images go wrong, and what the published research says about the size of those errors.", "date": "2026-12-01", "author": "Ali", "tag": "Explainer"}
+-->
+<p>Last week we wrote about how the size of blasted rock sets up the <a href="/blog/mine-to-mill/">mill's day</a>. That raises a plain question: how does anyone know what size the rock broke to? There are three broad answers: screen it, look at it, or photograph it and let software look. Each trades accuracy for effort differently.</p>
+
+<h2>Sieving: the reference nobody runs every day</h2>
+
+<p>Sieving passes a sample through a stack of screens and weighs what stays on each one. It measures the whole sample, not just its surface, so researchers treat it as the reference.</p>
+
+<p>It is rarely practical as a routine check. A 2022 paper from Luleå University of Technology and LKAB, based on field tests at the Malmberget mine, gives the reasons: slow feedback, time, cost and interrupted production. A full-scale muck pile cannot be sieved in the mine at all. A 2021 University of Toronto paper by Thomas Bamford, Kamran Esmaeili and Angela Schoellig agrees: accurate, but costly and slow.</p>
+
+<h2>Eyes and rating charts</h2>
+
+<p>The default method is a person looking at the muck pile. Some mines formalise it with a rating chart that sorts each load into a few size classes.</p>
+
+<p>The Malmberget study did this at scale. Roof cameras in two production drifts filmed loader buckets for over a year, and the team rated 7,258 loaded buckets by eye as fine, medium, coarse or oversize. They chose rating over image software because, citing earlier work, one image can take two to three hours to analyse in commercial software. The trade-off is observer bias.</p>
+
+<h2>2D photo analysis: what the software is doing</h2>
+
+<p>Photo-based tools such as WipFrag and Split-Desktop find the edges between fragments, measure each outlined piece, then convert those 2D outlines into an estimated 3D size distribution. Done well, it is fast and repeatable. Done badly, it is wrong with confidence.</p>
+
+<p>Norbert Maerz and Wei Zhou of the University of Missouri-Rolla, writing about WipFrag-type systems, laid out the error sources in a 1998 paper. Their summary of the core limit is hard to improve on:</p>
+
+<blockquote>"They can only measure what appears on the image."</blockquote>
+
+<p>It shows up in several ways:</p>
+<ul>
+<li><strong>Surface only.</strong> The camera sees the outside of the pile. Fines settle into gaps and drop out of view, and the authors rate this segregation error as potentially larger than all the others.</li>
+<li><strong>Fines below resolution.</strong> A 1999 follow-up paper estimated that for a size spread in the range seen when full-scale blasts are screened, about 30% of the image area is fines too small to resolve as separate pieces.</li>
+<li><strong>Overlap.</strong> Measured one by one, 3,588 limestone fragments averaged 10.5 mm. Piled and imaged without correction, they averaged 7.6 mm, 28% too small, because buried pieces show only part of their outline. The software's correction gave 11.1 mm.</li>
+<li><strong>Edge-finding.</strong> Textured or wet rock creates false edges and hides real ones. Automatic outlines on pea gravel overestimated median size by up to 33%.</li>
+<li><strong>Scale and angle.</strong> Oblique views distort size, and the paper notes that the usual fix, shooting from a distance with a long lens, is not always possible in a confined space underground.</li>
+</ul>
+
+<div class="stat">
+<div><b>28%</b><em>undersizing from overlap before correction, limestone test (Maerz and Zhou, 1998)</em></div>
+<div><b>2–3 h</b><em>to analyse one image in commercial software, as cited at Malmberget (2022)</em></div>
+<div><b>±25%</b><em>test-set error band for x50, x80 and xmax from a deep learning model (Bamford et al., 2021)</em></div>
+</div>
+
+<p>Calibration against sieving closes much of the gap. In the same paper, a calibrated gravel sample came within 4% on median size, and US Bureau of Mines field trials landed within 2% to 16% of screening after a fines adjustment. A 2003 blind test of four systems against piles of pre-sieved rock found each did well in some cases and poorly in others.</p>
+
+<h2>Where deep learning helps, and where it doesn't</h2>
+
+<p>The slow part of photo analysis is fixing outlines by hand. The Toronto team reported an expert took 11.5 hours to delineate one muck pile. Their neural network, trained on 61,853 samples cut from 443 images taken in open pits and quarries, predicted characteristic sizes directly. On the test set, errors for x50, x80 and the largest fragment fell within ±25%, with half the samples within ±10%. The finest size it reported, x20, was much weaker, with errors from −70% to +20%.</p>
+
+<p>Speed improved enormously; the physics did not. The authors note that a model fed a 2D image only samples the pile's surface, and that its fines are defined by pixel count, not physical size.</p>
+
+<h2>Underground makes all of this harder</h2>
+
+<p>Most of this research is from surface mines. A 2024 study at LKAB's Konsuln test mine kept 25,253 usable truck images out of more than a million, and reported poor lighting, dust, a cramped camera position and lens distortion. More on underground cameras next week.</p>
+
+<h2>What this means for us</h2>
+
+<p>GrainSight estimates fragmentation from images, so it inherits every limit above. The honest goal is not to replace sieving. It is a consistent per-round reading that shows when blasts drift coarse or fine, with its error stated and checked against a reference. Maerz and Zhou made a similar point: for comparing blasts over time, a consistent uncorrected measurement is still useful.</p>
+
+<p>We are pre-pilot and preparing underground tests at the NORCAT Underground Centre in Sudbury. If you have compared photo-based fragmentation against screening, we would like to hear how far apart they were.</p>
+
+<div class="sources">
+<div class="mono">Sources</div>
+<ol>
+<li><a href="https://web.mst.edu/norbert/pdf/wiperr.pdf">Maerz and Zhou: Optical digital fragmentation measuring systems – inherent sources of error, FRAGBLAST 2(4) (1998)</a></li>
+<li><a href="https://web.mst.edu/norbert/pdf/calpap.pdf">Maerz and Zhou: Calibration of optical digital fragmentation measuring systems, FRAGBLAST 6, Johannesburg (1999)</a></li>
+<li><a href="https://scholarsmine.mst.edu/geosci_geo_peteng_facwork/120">Latham et al.: A blind comparison between results of four image analysis systems using a photo-library of piles of sieved fragments, Fragblast 7(2) (2003)</a></li>
+<li><a href="https://www.dynsyslab.org/wp-content/papercite-data/pdf/bamford-ijrmms21.pdf">Bamford, Esmaeili and Schoellig: A deep learning approach for rock fragmentation analysis, International Journal of Rock Mechanics and Mining Sciences 145 (2021)</a></li>
+<li><a href="https://papers.acg.uwa.edu.au/d/2205_26_Manzoor/26_Manzoor.pdf">Manzoor et al.: Rock fragmentation measurements in sublevel caving: field tests at LKAB's Malmberget mine, Caving 2022 (ACG)</a></li>
+<li><a href="https://papers.acg.uwa.edu.au/d/2435_E-01/E-01.pdf">Marin Rodriguez et al.: Comparative analysis of fragmentation sizes in LKAB's Kiirunavaara (Konsuln) mine, MassMin 2024 (ACG)</a></li>
+</ol>
+</div>

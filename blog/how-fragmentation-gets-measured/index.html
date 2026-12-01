@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#171614">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="alternate" type="application/rss+xml" title="Fadak AI blog" href="/blog/feed.xml">
+<title>How fragmentation gets measured today, and why photos are harder than they look | Fadak AI</title>
+<meta name="description" content="Sieving is the reference, eyes are the default and photo analysis sits in between. Here is what each method gets right, where 2D images go wrong, and what the published research says about the size of those errors.">
+<link rel="canonical" href="https://www.fadakai.com/blog/how-fragmentation-gets-measured/">
+<meta property="og:site_name" content="Fadak AI">
+<meta property="og:title" content="How fragmentation gets measured today, and why photos are harder than they look | Fadak AI">
+<meta property="og:description" content="Sieving is the reference, eyes are the default and photo analysis sits in between. Here is what each method gets right, where 2D images go wrong, and what the published research says about the size of those errors.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.fadakai.com/blog/how-fragmentation-gets-measured/">
+<meta property="og:image" content="https://www.fadakai.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2026-12-01">
+<meta name="author" content="Ali">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How fragmentation gets measured today, and why photos are harder than they look", "description": "Sieving is the reference, eyes are the default and photo analysis sits in between. Here is what each method gets right, where 2D images go wrong, and what the published research says about the size of those errors.", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "author": {"@type": "Person", "name": "Ali", "worksFor": {"@type": "Organization", "name": "Fadak AI"}}, "publisher": {"@type": "Organization", "name": "Fadak AI", "logo": {"@type": "ImageObject", "url": "https://www.fadakai.com/icon-512.png"}}, "image": "https://www.fadakai.com/og-image.png", "mainEntityOfPage": "https://www.fadakai.com/blog/how-fragmentation-gets-measured/"}</script>
+<style>
+:root{--bg:#171614;--panel:#1E1D1A;--line:#34322E;--text:#F2F0EB;--soft:#C9C5BE;--muted:#9A9690;--rust:#D9622B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6}
+a{color:var(--text)}a:hover{color:var(--rust)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.wrap{max-width:1200px;margin:0 auto}
+header.site{padding:20px 5%;border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px 32px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:22px;letter-spacing:-.01em}
+nav.main{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;font-size:15px}
+nav.main a{text-decoration:none;padding:12px 0}
+nav.main a[aria-current]{color:var(--rust)}
+nav.main a.cta{background:var(--rust);color:var(--bg);font-weight:600;padding:12px 20px;border-radius:2px}
+.hero{padding:72px 5% 48px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 78% 40%,#2A2622 0%,var(--bg) 62%)}
+.hero h1{margin:16px 0 12px;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:clamp(40px,5vw,64px);line-height:1.04;letter-spacing:-.03em}
+.hero p{margin:0;font-size:19px;color:var(--soft);max-width:36em}
+.list{padding:48px 5% 96px}
+.list .wrap{display:grid;gap:0}
+.card{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:12px 40px;padding:32px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.card:first-child{border-top:1px solid var(--line)}
+.card h2{margin:0 0 10px;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:clamp(24px,2.6vw,32px);line-height:1.15;letter-spacing:-.02em}
+.card:hover h2{color:var(--rust)}
+.card p{margin:0;color:var(--soft);max-width:44em}
+.card .by{margin-top:14px}
+@media (max-width:640px){.card{grid-template-columns:1fr}}
+article{padding:64px 5% 32px}
+article .col{max-width:700px;margin:0 auto}
+.crumb{text-decoration:none}
+article h1{margin:18px 0 18px;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:clamp(36px,4.6vw,56px);line-height:1.06;letter-spacing:-.03em}
+.dek{font-size:20px;color:var(--soft);margin:0 0 28px}
+.meta{display:flex;gap:10px 18px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:40px}
+.meta span{color:var(--soft)}
+.body{font-size:18px;color:#E4E1DA}
+.body p{margin:0 0 22px}
+.body h2{margin:44px 0 14px;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:var(--text)}
+.body ul,.body ol{margin:0 0 22px;padding-left:22px}
+.body li{margin:0 0 10px}
+.body strong{color:var(--text)}
+.body blockquote{margin:30px 0;padding:4px 0 4px 22px;border-left:3px solid var(--rust);font-family:'Space Grotesk',system-ui,sans-serif;font-size:24px;line-height:1.3;color:var(--text)}
+.body .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));border:1px solid var(--line);background:var(--panel);margin:30px 0}
+.body .stat div{padding:18px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.body .stat div:last-child{border-right:0}
+.body .stat b{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;font-size:26px;color:var(--text)}
+.body .stat em{font-style:normal;font-size:14px;color:var(--muted);line-height:1.4}
+.sources{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.sources ol{padding-left:20px;margin:12px 0 0}
+.sources li{margin-bottom:8px}
+.sources a{color:var(--soft)}
+.ask{margin:56px 0 0;padding:28px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--rust)}
+.ask h2{margin:0 0 8px;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:24px}
+.ask p{margin:0 0 18px;color:var(--soft)}
+.btn{display:inline-block;text-decoration:none;background:var(--rust);color:var(--bg);font-weight:600;padding:13px 22px;border-radius:2px}
+.btn:hover{color:var(--bg);filter:brightness(1.08)}
+.more{padding:24px 5% 96px}
+.more .col{max-width:700px;margin:0 auto}
+.more a{display:block;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none;font-family:'Space Grotesk',system-ui,sans-serif;font-size:20px;font-weight:500}
+footer.site{padding:56px 5% 40px;border-top:1px solid var(--line)}
+footer.site .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+footer.site nav{display:flex;gap:20px;flex-wrap:wrap}
+footer.site a{text-decoration:none}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><path d="M3 24 L3 12 Q3 3 13 3 Q23 3 23 12 L23 24" fill="none" stroke="#D9622B" stroke-width="3"></path><rect x="10" y="14" width="6" height="10" fill="#F2F0EB"></rect></svg><span>Fadak AI</span></a>
+<nav class="main" aria-label="Main">
+<a href="/#problem">Problem</a>
+<a href="/#build">What we build</a>
+<a href="/#technology">Technology</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a class="cta" href="/#contact">Talk to us</a>
+</nav>
+</div></header>
+<main>
+<article>
+<div class="col">
+<a class="crumb mono" href="/blog/">← All posts</a>
+<h1>How fragmentation gets measured today, and why photos are harder than they look</h1>
+<p class="dek">Sieving is the reference, eyes are the default and photo analysis sits in between. Here is what each method gets right, where 2D images go wrong, and what the published research says about the size of those errors.</p>
+<div class="meta mono"><span>By Ali</span><span>December 1, 2026</span><span>5 min read</span><span>Explainer</span></div>
+<div class="body">
+<p>Last week we wrote about how the size of blasted rock sets up the <a href="/blog/mine-to-mill/">mill's day</a>. That raises a plain question: how does anyone know what size the rock broke to? There are three broad answers: screen it, look at it, or photograph it and let software look. Each trades accuracy for effort differently.</p>
+
+<h2>Sieving: the reference nobody runs every day</h2>
+
+<p>Sieving passes a sample through a stack of screens and weighs what stays on each one. It measures the whole sample, not just its surface, so researchers treat it as the reference.</p>
+
+<p>It is rarely practical as a routine check. A 2022 paper from Luleå University of Technology and LKAB, based on field tests at the Malmberget mine, gives the reasons: slow feedback, time, cost and interrupted production. A full-scale muck pile cannot be sieved in the mine at all. A 2021 University of Toronto paper by Thomas Bamford, Kamran Esmaeili and Angela Schoellig agrees: accurate, but costly and slow.</p>
+
+<h2>Eyes and rating charts</h2>
+
+<p>The default method is a person looking at the muck pile. Some mines formalise it with a rating chart that sorts each load into a few size classes.</p>
+
+<p>The Malmberget study did this at scale. Roof cameras in two production drifts filmed loader buckets for over a year, and the team rated 7,258 loaded buckets by eye as fine, medium, coarse or oversize. They chose rating over image software because, citing earlier work, one image can take two to three hours to analyse in commercial software. The trade-off is observer bias.</p>
+
+<h2>2D photo analysis: what the software is doing</h2>
+
+<p>Photo-based tools such as WipFrag and Split-Desktop find the edges between fragments, measure each outlined piece, then convert those 2D outlines into an estimated 3D size distribution. Done well, it is fast and repeatable. Done badly, it is wrong with confidence.</p>
+
+<p>Norbert Maerz and Wei Zhou of the University of Missouri-Rolla, writing about WipFrag-type systems, laid out the error sources in a 1998 paper. Their summary of the core limit is hard to improve on:</p>
+
+<blockquote>"They can only measure what appears on the image."</blockquote>
+
+<p>It shows up in several ways:</p>
+<ul>
+<li><strong>Surface only.</strong> The camera sees the outside of the pile. Fines settle into gaps and drop out of view, and the authors rate this segregation error as potentially larger than all the others.</li>
+<li><strong>Fines below resolution.</strong> A 1999 follow-up paper estimated that for a size spread in the range seen when full-scale blasts are screened, about 30% of the image area is fines too small to resolve as separate pieces.</li>
+<li><strong>Overlap.</strong> Measured one by one, 3,588 limestone fragments averaged 10.5 mm. Piled and imaged without correction, they averaged 7.6 mm, 28% too small, because buried pieces show only part of their outline. The software's correction gave 11.1 mm.</li>
+<li><strong>Edge-finding.</strong> Textured or wet rock creates false edges and hides real ones. Automatic outlines on pea gravel overestimated median size by up to 33%.</li>
+<li><strong>Scale and angle.</strong> Oblique views distort size, and the paper notes that the usual fix, shooting from a distance with a long lens, is not always possible in a confined space underground.</li>
+</ul>
+
+<div class="stat">
+<div><b>28%</b><em>undersizing from overlap before correction, limestone test (Maerz and Zhou, 1998)</em></div>
+<div><b>2–3 h</b><em>to analyse one image in commercial software, as cited at Malmberget (2022)</em></div>
+<div><b>±25%</b><em>test-set error band for x50, x80 and xmax from a deep learning model (Bamford et al., 2021)</em></div>
+</div>
+
+<p>Calibration against sieving closes much of the gap. In the same paper, a calibrated gravel sample came within 4% on median size, and US Bureau of Mines field trials landed within 2% to 16% of screening after a fines adjustment. A 2003 blind test of four systems against piles of pre-sieved rock found each did well in some cases and poorly in others.</p>
+
+<h2>Where deep learning helps, and where it doesn't</h2>
+
+<p>The slow part of photo analysis is fixing outlines by hand. The Toronto team reported an expert took 11.5 hours to delineate one muck pile. Their neural network, trained on 61,853 samples cut from 443 images taken in open pits and quarries, predicted characteristic sizes directly. On the test set, errors for x50, x80 and the largest fragment fell within ±25%, with half the samples within ±10%. The finest size it reported, x20, was much weaker, with errors from −70% to +20%.</p>
+
+<p>Speed improved enormously; the physics did not. The authors note that a model fed a 2D image only samples the pile's surface, and that its fines are defined by pixel count, not physical size.</p>
+
+<h2>Underground makes all of this harder</h2>
+
+<p>Most of this research is from surface mines. A 2024 study at LKAB's Konsuln test mine kept 25,253 usable truck images out of more than a million, and reported poor lighting, dust, a cramped camera position and lens distortion. More on underground cameras next week.</p>
+
+<h2>What this means for us</h2>
+
+<p>GrainSight estimates fragmentation from images, so it inherits every limit above. The honest goal is not to replace sieving. It is a consistent per-round reading that shows when blasts drift coarse or fine, with its error stated and checked against a reference. Maerz and Zhou made a similar point: for comparing blasts over time, a consistent uncorrected measurement is still useful.</p>
+
+<p>We are pre-pilot and preparing underground tests at the NORCAT Underground Centre in Sudbury. If you have compared photo-based fragmentation against screening, we would like to hear how far apart they were.</p>
+
+<div class="sources">
+<div class="mono">Sources</div>
+<ol>
+<li><a href="https://web.mst.edu/norbert/pdf/wiperr.pdf">Maerz and Zhou: Optical digital fragmentation measuring systems – inherent sources of error, FRAGBLAST 2(4) (1998)</a></li>
+<li><a href="https://web.mst.edu/norbert/pdf/calpap.pdf">Maerz and Zhou: Calibration of optical digital fragmentation measuring systems, FRAGBLAST 6, Johannesburg (1999)</a></li>
+<li><a href="https://scholarsmine.mst.edu/geosci_geo_peteng_facwork/120">Latham et al.: A blind comparison between results of four image analysis systems using a photo-library of piles of sieved fragments, Fragblast 7(2) (2003)</a></li>
+<li><a href="https://www.dynsyslab.org/wp-content/papercite-data/pdf/bamford-ijrmms21.pdf">Bamford, Esmaeili and Schoellig: A deep learning approach for rock fragmentation analysis, International Journal of Rock Mechanics and Mining Sciences 145 (2021)</a></li>
+<li><a href="https://papers.acg.uwa.edu.au/d/2205_26_Manzoor/26_Manzoor.pdf">Manzoor et al.: Rock fragmentation measurements in sublevel caving: field tests at LKAB's Malmberget mine, Caving 2022 (ACG)</a></li>
+<li><a href="https://papers.acg.uwa.edu.au/d/2435_E-01/E-01.pdf">Marin Rodriguez et al.: Comparative analysis of fragmentation sizes in LKAB's Kiirunavaara (Konsuln) mine, MassMin 2024 (ACG)</a></li>
+</ol>
+</div>
+</div>
+<aside class="ask">
+<h2>How do you check a round today?</h2>
+<p>We are preparing underground tests and want to hear from people who run development headings, blast, or supervise crews.</p>
+<a class="btn" href="/#contact">Talk to us</a>
+</aside>
+</div>
+</article>
+<section class="more" aria-label="More posts"><div class="col"><div class="mono" style="margin-bottom:8px">More from the blog</div><a href="/blog/mine-to-mill/">Mine-to-mill: how the blast sets up the mill&#x27;s day</a><a href="/blog/what-a-metre-of-development-costs/">What a metre of development really costs</a><a href="/blog/mining-labour-gap-2026/">The 2026 mining labour gap, and what it means at the face</a></div></section>
+</main>
+<footer class="site"><div class="wrap">
+<span>© 2026 Fadak AI · Toronto, Ontario</span>
+<nav aria-label="Footer"><a href="/">Home</a><a href="/blog/">Blog</a><a href="/blog/feed.xml">RSS</a><a href="mailto:ali@fadakai.com">ali@fadakai.com</a></nav>
+</div></footer>
+</body>
+</html>
